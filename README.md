@@ -38,13 +38,32 @@ This project was scaffolded with Node **v22+** and npm **10+**.
 
    Edit `.env.local` and set `MONGODB_URI` to your Atlas URI (replace credentials and cluster host).
 
+   Generate a session secret (32+ characters):
+
+   ```bash
+   openssl rand -base64 32
+   ```
+
+   Add `AUTH_SECRET=` with that value to `.env.local`.
+
 4. Start the dev server:
 
    ```bash
    npm run dev
    ```
 
-5. Open [http://localhost:3000](http://localhost:3000). The home page shows app and database status. You can also hit [http://localhost:3000/api/health](http://localhost:3000/api/health) directly.
+5. Open [http://localhost:3000](http://localhost:3000). Use **Create clinic account** to register a workspace, then sign in with your clinic ID (slug), email, and password. Clinic routes (`/dashboard`, `/settings`) require a session.
+
+## Authentication (Step 3)
+
+| Route | Purpose |
+|-------|---------|
+| `/register` | Create a clinic + admin user |
+| `/login` | Sign in with clinic ID, email, password |
+| `/dashboard` | Clinic workspace (protected) |
+| `/settings` | Clinic settings — admins can edit; staff can view |
+
+Passwords are hashed with **bcrypt**. Sessions use an **httpOnly** JWT cookie (`AUTH_SECRET`).
 
 ## Scripts
 
@@ -54,6 +73,7 @@ This project was scaffolded with Node **v22+** and npm **10+**.
 | `npm run build` | Production build |
 | `npm run start` | Run production server |
 | `npm run lint` | ESLint |
+| `npm run db:sync-indexes` | Create/update MongoDB indexes from Mongoose schemas |
 
 ## Project structure
 
@@ -61,13 +81,31 @@ This project was scaffolded with Node **v22+** and npm **10+**.
 src/
   app/              # App Router pages and API routes
   components/       # Reusable React components
-  lib/mongodb.ts    # default `connectDB()` Mongoose connection (cached for dev)
-  models/           # Mongoose models (next steps)
+  lib/
+    mongodb.ts      # cached Mongoose connection
+    db/             # clinic-scoped query helpers
+  models/           # Clinic, User, Patient, WaitingListEntry, Appointment, Match, ImportHistory
+  services/         # Auth and clinic settings
+  lib/auth/         # Sessions, passwords, access guards
   types/            # Shared TypeScript types
+docs/
+  DATA_MODEL.md     # relationships, indexes, tenancy rules
 ```
 
-## Next steps
+After configuring `.env.local`, push indexes to Atlas:
 
-- Define appointment and outreach models under `src/models/`
-- Add authentication and tenant scoping
-- Build recovery workflows and notifications
+```bash
+npm run db:sync-indexes
+```
+
+## Quality and pilot (Step 9)
+
+| Command | Purpose |
+|---------|---------|
+| `npm test` | Unit tests — CSV, matching, tenancy, auth roles |
+| `npm run test:integration` | MongoDB checks (tenancy, concurrent recovery) |
+| `npm run seed:pilot -- --slug=your-clinic-slug` | Load sample waiting list + cancellations |
+
+Launch checklist, GDPR review, DPA outline, backups, and pilot runbook: **[docs/MVP_LAUNCH.md](docs/MVP_LAUNCH.md)**.
+
+Optional: set `ERROR_WEBHOOK_URL` in `.env.local` for server error notifications (see [docs/BACKUPS_AND_MONITORING.md](docs/BACKUPS_AND_MONITORING.md)).

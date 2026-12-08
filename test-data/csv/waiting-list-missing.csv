@@ -1,0 +1,3 @@
+patientRef,preferredLocation,appointmentType
+,Main clinic,initial-consult
+PAT-INVALID,,follow-up

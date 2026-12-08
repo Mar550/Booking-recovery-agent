@@ -1,0 +1,4 @@
+bookingId,location,date,time,appointmentType,status,durationMinutes,notes
+BK-9001,location-1,2026-12-03,09:30,appointment-1,cancelled,30,Patient rescheduled
+BK-9002,location-2,2026-12-11,14:00,appointment-2,cancelled,45,
+BK-9003,location-3,2026-12-12,16:15,appointment-3,offered,30,Same-day cancellation

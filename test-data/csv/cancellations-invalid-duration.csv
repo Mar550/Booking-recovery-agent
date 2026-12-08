@@ -1,0 +1,2 @@
+bookingId,location,date,time,appointmentType,status,durationMinutes
+BK-BAD,Main clinic,2026-12-10,09:30,initial-consult,cancelled,abc

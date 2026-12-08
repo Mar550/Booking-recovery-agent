@@ -1,12 +1,16 @@
 import mongoose from "mongoose";
+import { loadEnvLocal } from "./loadEnvLocal";
 
-const MONGODB_URI = process.env.MONGODB_URI;
-
-if (!MONGODB_URI) {
-  throw new Error("Please define MONGODB_URI");
+function getMongoUri(): string {
+  loadEnvLocal();
+  const uri = process.env.MONGODB_URI;
+  if (!uri) {
+    throw new Error(
+      "Please define MONGODB_URI in .env.local or the environment.",
+    );
+  }
+  return uri;
 }
-
-const uri = MONGODB_URI;
 
 let cached = global.mongoose;
 
@@ -21,6 +25,8 @@ async function connectDB() {
   if (cached.conn) {
     return cached.conn;
   }
+
+  const uri = getMongoUri();
 
   if (!cached.promise) {
     cached.promise = mongoose.connect(uri).then((mongoose) => mongoose);

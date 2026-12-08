@@ -1,0 +1,4 @@
+patientRef,preferredLocation,alternativeLocations,preferredDays,preferredTimes,flexibleTimes,appointmentType,status
+PAT-1001,location-1,any,2026-12-03,09:30,yes,appointment-1,waiting
+PAT-1002,location-2,,tue|thu,evening,no,appointment-2,contacted
+PAT-1003,location-1,,mon,10:00,yes,appointment-3,waiting
